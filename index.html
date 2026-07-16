@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>AURA | Premium Designer Portfolio & Interactive Studio</title>
+  <meta name="description" content="Bespoke high-end brand identity, packaging, and digital interfaces for visionary businesses.">
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'serif'],
+          },
+          colors: {
+            luxury: {
+              black: '#050505',
+              card: '#0d0d0e',
+              white: '#ffffff',
+            },
+            accent: {
+              blue: '#3b82f6',
+              purple: '#8b5cf6',
+              cyan: '#06b6d4',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- Custom Design Tokens Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="antialiased selection:bg-accent-blue/30 selection:text-foreground">
+
+  <!-- Ambient Backdrop Mesh and Grids -->
+  <div class="relative min-h-screen">
+    <div class="mesh-bg"></div>
+    <div class="technical-grid"></div>
+
+    <div class="relative z-10">
+      
+      <!-- STICKY NAVBAR -->
+      <header id="navbar" class="sticky-nav">
+        <div class="max-w-7xl mx-auto px-6 md:px-12 nav-container">
+          <!-- Logo & Status Badge -->
+          <div class="flex items-center gap-3">
+            <a href="#" class="logo-link font-serif text-2xl font-bold tracking-widest text-gradient">AURA</a>
+            <div id="db-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-card-border bg-foreground/[0.02] dark:bg-white/[0.02] backdrop-blur-md shadow-sm select-none transition-all duration-300">
+              <span id="db-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+              <span id="db-status-text" class="text-[9px] font-bold uppercase tracking-wider text-foreground/50">Checking</span>
+            </div>
+          </div>
+
+          <!-- Desktop Navigation -->
+          <nav class="nav-menu">
+            <button onclick="scrollToSection('home')" class="nav-link">Home</button>
+            <button onclick="scrollToSection('projects')" class="nav-link">Projects</button>
+            <button onclick="scrollToSection('posters')" class="nav-link">Posters</button>
+            <button onclick="scrollToSection('services')" class="nav-link">Services</button>
+            <button onclick="scrollToSection('skills')" class="nav-link">Skills</button>
+            <button onclick="scrollToSection('about')" class="nav-link">About</button>
+            <button onclick="scrollToSection('testimonials')" class="nav-link">Testimonials</button>
+            <button onclick="scrollToSection('contact')" class="nav-link">Contact</button>
+          </nav>
+
+          <!-- Action Buttons -->
+          <div class="flex items-center gap-4">
+            <!-- Theme Toggle -->
+            <button onclick="toggleTheme()" class="theme-toggle-btn" aria-label="Toggle Theme">
+              <i id="theme-icon" data-lucide="sun" class="w-4.5 h-4.5 text-amber-400"></i>
+            </button>
+
+            <!-- CTA -->
+            <a href="hire.html" class="hidden sm:inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-foreground text-background text-xs font-bold uppercase tracking-widest hover:opacity-95 hover:scale-105 active:scale-95 transition-all duration-300 shadow">
+              Hire Me <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </a>
+
+            <!-- Mobile Menu Toggle -->
+            <button onclick="toggleMobileMenu()" class="hamburger-btn" aria-label="Toggle Menu">
+              <i id="menu-icon" data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mobile Drawer Overlay Menu -->
+        <div id="mobile-menu" class="mobile-nav-overlay">
+          <button onclick="mobileNavClick('home')" class="mobile-nav-link">Home</button>
+          <button onclick="mobileNavClick('projects')" class="mobile-nav-link">Projects</button>
+          <button onclick="mobileNavClick('posters')" class="mobile-nav-link">Posters</button>
+          <button onclick="mobileNavClick('services')" class="mobile-nav-link">Services</button>
+          <button onclick="mobileNavClick('skills')" class="mobile-nav-link">Skills</button>
+          <button onclick="mobileNavClick('about')" class="mobile-nav-link">About</button>
+          <button onclick="mobileNavClick('testimonials')" class="mobile-nav-link">Testimonials</button>
+          <button onclick="mobileNavClick('contact')" class="mobile-nav-link">Contact</button>
+          <a href="hire.html" class="w-full text-center inline-flex justify-center items-center gap-2 px-6 py-3.5 rounded-full bg-foreground text-background text-xs font-bold uppercase tracking-widest mt-2">
+            Hire Me <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+      </header>
+
+      <!-- HERO BANNER -->
+      <section id="home" class="min-h-screen flex flex-col justify-center items-center pt-36 pb-20 px-6 md:px-12">
+        <div class="max-w-5xl mx-auto w-full flex flex-col items-center text-center gap-8 flex-grow justify-center">
+          
+          <!-- Label Badge -->
+          <div class="inline-flex items-center gap-2.5 px-5 py-2 rounded-full border border-card-border bg-foreground/[0.02] dark:bg-white/[0.02] backdrop-blur-md shadow-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="text-[10px] font-bold uppercase tracking-[0.25em] text-foreground/70">AURA DESIGN STUDIO &bull; NYC</span>
+          </div>
+
+          <!-- Headline -->
+          <div class="flex flex-col gap-6 max-w-4xl">
+            <h1 class="text-5xl sm:text-7xl md:text-8xl lg:text-9xl leading-[0.9] tracking-tight font-light">
+              <span class="luxury-title-serif text-foreground/45 block">Crafting Visuals,</span>
+              <span class="text-gradient font-extrabold uppercase font-sans tracking-tight block mt-1">Shaping Identity.</span>
+            </h1>
+          </div>
+
+          <!-- Tagline -->
+          <p class="text-base sm:text-lg md:text-xl text-foreground/50 font-light leading-relaxed max-w-2xl font-sans">
+            I design premium, handcrafted visual brand identities, bespoke product packages, and highly polished digital interface templates for modern luxury brands.
+          </p>
+
+          <!-- Actions -->
+          <div class="flex flex-wrap justify-center items-center gap-4 mt-2">
+            <button onclick="scrollToSection('projects')" class="btn-primary">View Portfolio</button>
+            <a href="hire.html" class="btn-secondary">Hire Me <i data-lucide="arrow-right" class="w-4 h-4 text-accent-blue"></i></a>
+          </div>
+        </div>
+
+        <!-- Symmetrical Metrics -->
+        <div class="max-w-6xl mx-auto w-full mt-16 lg:mt-24 border-t border-card-border/60 pt-10">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div class="flex flex-col gap-1.5 items-center text-center">
+              <span class="text-4xl md:text-5xl font-extrabold tracking-tight text-gradient"><span class="stats-counter" data-target="8">0</span>+</span>
+              <span class="text-[10px] uppercase font-bold tracking-[0.25em] text-foreground/45">Years Experience</span>
+            </div>
+            <div class="flex flex-col gap-1.5 items-center text-center">
+              <span class="text-4xl md:text-5xl font-extrabold tracking-tight text-gradient"><span class="stats-counter" data-target="120">0</span>+</span>
+              <span class="text-[10px] uppercase font-bold tracking-[0.25em] text-foreground/45">Projects Completed</span>
+            </div>
+            <div class="flex flex-col gap-1.5 items-center text-center">
+              <span class="text-4xl md:text-5xl font-extrabold tracking-tight text-gradient"><span class="stats-counter" data-target="65">0</span>+</span>
+              <span class="text-[10px] uppercase font-bold tracking-[0.25em] text-foreground/45">Satisfied Clients</span>
+            </div>
+            <div class="flex flex-col gap-1.5 items-center text-center">
+              <span class="text-4xl md:text-5xl font-extrabold tracking-tight text-gradient"><span class="stats-counter" data-target="14">0</span></span>
+              <span class="text-[10px] uppercase font-bold tracking-[0.25em] text-foreground/45">Design Awards</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scroll Anchor -->
+        <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 opacity-45 animate-bounce">
+          <span class="text-[9px] uppercase tracking-[0.25em] font-bold text-foreground/60">Explore</span>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+        </div>
+      </section>
+
+      <!-- SELECTED PROJECTS -->
+      <section id="projects" class="py-24 px-6 md:px-12 max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="flex flex-col items-center text-center gap-3 mb-12 max-w-2xl mx-auto">
+          <span class="luxury-header-label">Works</span>
+          <h2 class="text-4xl md:text-5xl font-light font-serif tracking-tight text-foreground/80">
+            Selected <span className="font-sans font-extrabold uppercase tracking-tight text-gradient">Projects</span>
+          </h2>
+          <!-- Search Bar -->
+          <div class="relative w-full max-w-md mt-6">
+            <input
+              type="text"
+              id="project-search-input"
+              oninput="handleProjectSearch()"
+              placeholder="Search projects, software..."
+              class="w-full pl-10 pr-4 py-3.5 rounded-full border border-card-border glass-panel text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-accent-blue/50 transition-all duration-300 text-center"
+            >
+            <i data-lucide="search" class="absolute left-4 top-4 w-4 h-4 text-foreground/45"></i>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div id="project-tabs-container" class="flex flex-wrap justify-center gap-2 mb-16 border-b border-card-border/40 pb-6">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Projects Grid -->
+        <div id="projects-grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- VISUAL POSTERS GALLERY -->
+      <section id="posters" class="py-24 px-6 md:px-12 max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="flex flex-col items-center text-center gap-3 mb-16 max-w-2xl mx-auto">
+          <span class="luxury-header-label">Gallery</span>
+          <h2 class="text-4xl md:text-5xl font-light font-serif tracking-tight text-foreground/80">
+            Visual <span class="font-sans font-extrabold uppercase tracking-tight text-gradient">Posters</span>
+          </h2>
+          <p class="text-sm text-foreground/50 font-light mt-2 max-w-md">
+            A collection of print experiments, typographical studies, and neo-noir artistic layouts.
+          </p>
+        </div>
+
+        <!-- Staggered grid -->
+        <div id="posters-grid-container" class="gallery-stagger-grid">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- SERVICES EXPERTISE -->
+      <section id="services" class="py-24 px-6 md:px-12 max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="flex flex-col items-center text-center gap-3 mb-16 max-w-2xl mx-auto">
+          <span class="luxury-header-label">Expertise</span>
+          <h2 class="text-4xl md:text-5xl font-light font-serif tracking-tight text-foreground/80">
+            Creative <span class="font-sans font-extrabold uppercase tracking-tight text-gradient">Services</span>
+          </h2>
+        </div>
+
+        <!-- Cards Grid -->
+        <div id="services-grid-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- COMPETENCIES & SKILLS -->
+      <section id="skills" class="py-24 px-6 md:px-12 max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="flex flex-col items-center text-center gap-3 mb-16 max-w-2xl mx-auto">
+          <span class="luxury-header-label">Competencies</span>
+          <h2 class="text-4xl md:text-5xl font-light font-serif tracking-tight text-foreground/80">
+            Professional <span class="font-sans font-extrabold uppercase tracking-tight text-gradient">Skills</span>
+          </h2>
+        </div>
+
+        <!-- Symmetrical splits -->
+        <div id="skills-flex-container" class="grid grid-cols-1 md:grid-cols-2 gap-16">
+          <!-- Creative Columns -->
+          <div class="flex flex-col gap-8">
+            <h3 class="text-sm font-bold uppercase tracking-widest text-foreground/40 border-b border-card-border/40 pb-3 text-center md:text-left">Creative Expertise</h3>
+            <div id="creative-skills-list" class="flex flex-col gap-6">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Software Columns -->
+          <div class="flex flex-col gap-8">
+            <h3 class="text-sm font-bold uppercase tracking-widest text-foreground/40 border-b border-card-border/40 pb-3 text-center md:text-left">Software Mastery</h3>
+            <div id="software-skills-list" class="flex flex-col gap-6">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABOUT STORY -->
+      <section id="about" class="py-24 px-6 md:px-12 max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="flex flex-col items-center text-center gap-3 mb-16 max-w-2xl mx-auto">
+          <span class="luxury-header-label">Story</span>
+          <h2 class="text-4xl md:text-5xl font-light font-serif tracking-tight text-foreground/80">
+            About <span class="font-sans font-extrabold uppercase tracking-tight text-gradient">Me</span>
+          </h2>
+        </div>
+
+        <div class="flex flex-col items-center gap-12 w-full">
+          <!-- Portrait Portrait -->
+          <div class="w-full max-w-md aspect-[4/5] rounded-3xl overflow-hidden border border-card-border glass-panel shadow-2xl relative">
+            <img id="about-photo" src="" alt="Portrait" class="w-full h-full object-cover grayscale hover:grayscale-0 transition-all duration-700">
+          </div>
+
+          <!-- Software Toolkit list -->
+          <div class="flex flex-col items-center gap-4 max-w-3xl w-full text-center">
+            <h4 class="text-[10px] font-bold uppercase tracking-[0.2em] text-foreground/45 flex items-center gap-2 justify-center">
+              <i data-lucide="code" class="w-4 h-4 text-accent-blue"></i> Software Toolkit & Technologies
+            </h4>
+            <div id="about-software-badges" class="flex flex-wrap justify-center gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- Biography text -->
+          <p id="about-biography" class="text-lg md:text-xl text-center text-foreground/75 font-light leading-relaxed max-w-3xl whitespace-pre-line mt-4">
+            <!-- Populated by JS -->
+          </p>
+
+          <!-- Staggered Work and Education Grids -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-12 w-full max-w-5xl mt-8 border-t border-card-border/40 pt-12">
+            <!-- Experience -->
+            <div class="flex flex-col gap-6">
+              <h3 class="text-sm font-bold uppercase tracking-widest text-foreground/40 flex items-center gap-2 border-b border-card-border/40 pb-3 justify-center md:justify-start">
+                <i data-lucide="briefcase" class="w-4 h-4 text-accent-blue"></i> Work Experience
+              </h3>
+              <div id="about-experience-timeline" class="relative border-l border-card-border/80 pl-6 ml-2 flex flex-col gap-8 text-left">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Education -->
+            <div class="flex flex-col gap-6">
+              <h3 class="text-sm font-bold uppercase tracking-widest text-foreground/40 flex items-center gap-2 border-b border-card-border/40 pb-3 justify-center md:justify-start">
+                <i data-lucide="graduation-cap" class="w-4 h-4 text-accent-blue"></i> Education Records
+              </h3>
+              <div id="about-education-timeline" class="relative border-l border-card-border/80 pl-6 ml-2 flex flex-col gap-8 text-left">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Full width Certificates -->
+          <div class="flex flex-col gap-6 w-full max-w-5xl border-t border-card-border/40 pt-12">
+            <h3 class="text-sm font-bold uppercase tracking-widest text-foreground/40 flex items-center gap-2 border-b border-card-border/40 pb-3 justify-center">
+              <i data-lucide="award" class="w-4 h-4 text-accent-blue"></i> Accreditation & Certifications
+            </h3>
+            <div id="about-certificates-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TESTIMONIALS SLIDER -->
+      <section id="testimonials" class="py-24 px-6 md:px-12 max-w-5xl mx-auto">
+        <!-- Header -->
+        <div class="flex flex-col items-center text-center gap-3 mb-16 max-w-2xl mx-auto">
+          <span class="luxury-header-label">Endorsements</span>
+          <h2 class="text-4xl md:text-5xl font-light font-serif tracking-tight text-foreground/80">
+            Client <span class="font-sans font-extrabold uppercase tracking-tight text-gradient">Feedback</span>
+          </h2>
+        </div>
+
+        <!-- Slider Card -->
+        <div class="relative glass-panel border border-card-border rounded-3xl p-8 md:p-16 shadow-2xl overflow-hidden min-h-[350px] flex flex-col justify-center">
+          <!-- Large watermark quote icon -->
+          <i data-lucide="quote" class="absolute top-8 left-8 w-24 h-24 text-foreground/5 opacity-5 dark:opacity-[0.02] pointer-events-none"></i>
+
+          <!-- Slide Content -->
+          <div id="testimonial-slide-content" class="flex flex-col items-center text-center gap-6 relative z-10">
+            <!-- Populated by JS -->
+          </div>
+
+          <!-- Controls -->
+          <div class="flex justify-between items-center mt-12 pt-6 border-t border-card-border/40 relative z-10">
+            <!-- Bullets -->
+            <div id="testimonial-bullets" class="flex gap-2">
+              <!-- Populated by JS -->
+            </div>
+
+            <!-- Arrows -->
+            <div class="flex gap-3">
+              <button onclick="navigateTestimonial(-1)" class="p-2.5 rounded-full border border-card-border/60 hover:bg-foreground/5 transition-all active:scale-95">
+                <i data-lucide="chevron-left" class="w-5 h-5"></i>
+              </button>
+              <button onclick="navigateTestimonial(1)" class="p-2.5 rounded-full border border-card-border/60 hover:bg-foreground/5 transition-all active:scale-95">
+                <i data-lucide="chevron-right" class="w-5 h-5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT INTAKE -->
+      <section id="contact" class="py-24 px-6 md:px-12 max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="flex flex-col items-center text-center gap-3 mb-12 max-w-2xl mx-auto">
+          <span class="luxury-header-label">Inquiries</span>
+          <h2 class="text-4xl md:text-5xl font-light font-serif tracking-tight text-foreground/80">
+            Get In <span class="font-sans font-extrabold uppercase tracking-tight text-gradient">Touch</span>
+          </h2>
+          <p class="text-sm text-foreground/50 font-light mt-2 max-w-md">
+            Have an upcoming project, brand design requirement, or a creative proposal? Drop a line below.
+          </p>
+        </div>
+
+        <!-- 3-Column Symmetrical Contacts Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-4xl mx-auto w-full mb-12 relative z-10">
+          <div class="p-5 rounded-2xl border border-card-border glass-panel flex flex-col items-center text-center gap-3 hover:border-accent-blue/30 transition-all duration-300">
+            <div class="w-10 h-10 rounded-xl bg-accent-blue/10 border border-accent-blue/20 flex items-center justify-center text-accent-blue">
+              <i data-lucide="mail" class="w-4.5 h-4.5"></i>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-[9px] uppercase font-bold tracking-widest text-foreground/45">Email</span>
+              <a id="contact-details-email" href="" class="text-xs font-semibold hover:text-accent-blue transition-colors mt-1">hello@auracreative.studio</a>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl border border-card-border glass-panel flex flex-col items-center text-center gap-3 hover:border-accent-blue/30 transition-all duration-300">
+            <div class="w-10 h-10 rounded-xl bg-accent-blue/10 border border-accent-blue/20 flex items-center justify-center text-accent-blue">
+              <i data-lucide="phone" class="w-4.5 h-4.5"></i>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-[9px] uppercase font-bold tracking-widest text-foreground/45">Phone</span>
+              <a id="contact-details-phone" href="" class="text-xs font-semibold hover:text-accent-blue transition-colors mt-1">+1 (555) 987-6543</a>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-2xl border border-card-border glass-panel flex flex-col items-center text-center gap-3 hover:border-accent-blue/30 transition-all duration-300">
+            <div class="w-10 h-10 rounded-xl bg-accent-blue/10 border border-accent-blue/20 flex items-center justify-center text-accent-blue">
+              <i data-lucide="map-pin" class="w-4.5 h-4.5"></i>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-[9px] uppercase font-bold tracking-widest text-foreground/45">Studio Location</span>
+              <span class="text-xs font-semibold text-foreground/80 mt-1">New York City, NY</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Center Form Card -->
+        <div class="max-w-2xl mx-auto w-full relative z-10">
+          <div class="glass-panel border border-card-border rounded-3xl p-8 md:p-12 shadow-2xl relative">
+            <form id="contact-message-form" onsubmit="submitContactMessage(event)" class="flex flex-col gap-6">
+              <div id="contact-form-error" class="hidden p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-xs font-medium"></div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="form-group">
+                  <label for="contact-name" class="form-label">Full Name *</label>
+                  <input type="text" id="contact-name" name="name" required class="form-input" placeholder="Alexander Mercer">
+                </div>
+                <div class="form-group">
+                  <label for="contact-email" class="form-label">Email Address *</label>
+                  <input type="email" id="contact-email" name="email" required class="form-input" placeholder="alex@company.com">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="contact-phone" class="form-label">Phone Number (Optional)</label>
+                <input type="tel" id="contact-phone" name="phone" class="form-input" placeholder="+1 (555) 123-4567">
+              </div>
+
+              <div class="form-group">
+                <label for="contact-message" class="form-label">Message *</label>
+                <textarea id="contact-message" name="message" required rows="5" class="form-textarea" placeholder="Describe your creative design request..."></textarea>
+              </div>
+
+              <button type="submit" id="contact-submit-btn" class="btn-primary self-start">
+                Transmit Message <i data-lucide="send" class="w-4 h-4 text-accent-blue"></i>
+              </button>
+            </form>
+
+            <!-- Success Container -->
+            <div id="contact-success-box" class="hidden flex flex-col items-center text-center gap-6 py-12">
+              <div class="w-16 h-16 rounded-full bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-500 shadow-md">
+                <i data-lucide="check-circle-2" class="w-10 h-10"></i>
+              </div>
+              <div class="flex flex-col gap-2">
+                <h3 class="text-2xl font-bold tracking-tight">Message Transmitted!</h3>
+                <p class="text-sm text-foreground/60 max-w-sm leading-relaxed">
+                  Thank you for reaching out. I have received your details and will get back to you within 24 business hours.
+                </p>
+              </div>
+              <button onclick="resetContactForm()" class="btn-secondary text-xs">Send Another Message</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GLOBAL FOOTER -->
+      <footer class="border-t border-card-border/80 bg-background/50 backdrop-blur-md py-16">
+        <div class="max-w-7xl mx-auto px-6 md:px-12 grid grid-cols-1 md:grid-cols-4 gap-12">
+          <!-- Brand -->
+          <div class="md:col-span-2 flex flex-col gap-4">
+            <span class="logo-link font-serif text-2xl font-bold tracking-widest text-gradient">AURA</span>
+            <p class="text-foreground/60 max-w-sm text-sm leading-relaxed">
+              Crafting premium interactive digital experiences and custom high-end brand identities for forward-thinking clients around the globe.
+            </p>
+            <div class="flex flex-col gap-2 mt-2 text-sm text-foreground/80">
+              <a id="footer-email-link" href="" class="flex items-center gap-2 hover:text-accent-blue transition-colors duration-300 w-fit">
+                <i data-lucide="mail" class="w-4 h-4"></i> hello@auracreative.studio
+              </a>
+              <a id="footer-phone-link" href="" class="flex items-center gap-2 hover:text-accent-blue transition-colors duration-300 w-fit">
+                <i data-lucide="phone" class="w-4 h-4"></i> +1 (555) 987-6543
+              </a>
+            </div>
+            <a href="hire.html" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-foreground text-background text-xs font-bold uppercase tracking-widest hover:opacity-95 hover:scale-105 active:scale-95 transition-all duration-300 shadow w-fit mt-3">
+              Start a Project <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-accent-blue"></i>
+            </a>
+          </div>
+
+          <!-- Nav Column -->
+          <div class="flex flex-col gap-4">
+            <span class="text-xs font-bold uppercase tracking-widest text-foreground/40">Navigation</span>
+            <nav class="flex flex-col gap-2 text-sm">
+              <button onclick="scrollToSection('home')" class="text-left text-foreground/75 hover:text-foreground hover:translate-x-1 transition-all duration-300 w-fit">Home</button>
+              <button onclick="scrollToSection('projects')" class="text-left text-foreground/75 hover:text-foreground hover:translate-x-1 transition-all duration-300 w-fit">Projects</button>
+              <button onclick="scrollToSection('posters')" class="text-left text-foreground/75 hover:text-foreground hover:translate-x-1 transition-all duration-300 w-fit">Posters</button>
+              <button onclick="scrollToSection('services')" class="text-left text-foreground/75 hover:text-foreground hover:translate-x-1 transition-all duration-300 w-fit">Services</button>
+              <button onclick="scrollToSection('about')" class="text-left text-foreground/75 hover:text-foreground hover:translate-x-1 transition-all duration-300 w-fit">About</button>
+              <a href="hire.html" class="text-foreground/75 hover:text-foreground hover:translate-x-1 transition-all duration-300 w-fit font-semibold text-accent-blue">Work With Me</a>
+            </nav>
+          </div>
+
+          <!-- Social Connect -->
+          <div class="flex flex-col gap-4">
+            <span class="text-xs font-bold uppercase tracking-widest text-foreground/40">Socials</span>
+            <div id="footer-social-links" class="flex flex-col gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-6 md:px-12 mt-12 pt-8 border-t border-card-border/40 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-foreground/45">
+          <p>&copy; <span id="footer-year">2026</span> <span id="footer-brand-name">AURA CREATIVE</span>. All rights reserved.</p>
+          <div class="flex gap-6">
+            <a href="admin.html" class="hover:text-foreground transition-colors duration-300 font-semibold">Admin Dashboard</a>
+            <a href="#" class="hover:text-foreground transition-colors duration-300">Privacy Policy</a>
+          </div>
+        </div>
+      </footer>
+
+      <!-- FULLSCREEN LIGHTBOX -->
+      <div id="lightbox" class="lightbox-overlay" onclick="closeLightbox()">
+        <button class="lightbox-close-btn" onclick="closeLightbox()">
+          <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+        <button class="lightbox-nav-btn prev" onclick="navigateLightbox(event, -1)">
+          <i data-lucide="chevron-left" class="w-6 h-6"></i>
+        </button>
+        <div class="lightbox-content-box" onclick="event.stopPropagation()">
+          <img id="lightbox-img" src="" alt="Poster" class="lightbox-img">
+          <h3 id="lightbox-title" class="text-white font-bold text-lg uppercase tracking-widest font-sans mt-2">Poster Title</h3>
+          <p id="lightbox-counter" class="text-white/40 text-[10px] uppercase font-bold tracking-widest">Poster 1 of 4</p>
+        </div>
+        <button class="lightbox-nav-btn next" onclick="navigateLightbox(event, 1)">
+          <i data-lucide="chevron-right" class="w-6 h-6"></i>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Client Rendering Scripts -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>

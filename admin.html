@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>AURA | Admin Workspace Control Center</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'serif'],
+          },
+          colors: {
+            luxury: {
+              black: '#050505',
+              card: '#0d0d0e',
+              white: '#ffffff',
+            },
+            accent: {
+              blue: '#3b82f6',
+              purple: '#8b5cf6',
+              cyan: '#06b6d4',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- Custom Design Tokens Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="antialiased selection:bg-accent-blue/30 selection:text-foreground">
+
+  <!-- Ambient Backdrop Mesh and Grids -->
+  <div class="relative min-h-screen">
+    <div class="mesh-bg"></div>
+    <div class="technical-grid"></div>
+
+    <div class="relative z-10 min-h-screen flex items-center justify-center">
+
+      <!-- 1. LOGIN SCREEN CARD (Visible when signed out) -->
+      <div id="login-container" class="w-full max-w-md px-6 py-12 relative z-20">
+        <div class="glass-panel border border-card-border rounded-3xl p-8 shadow-2xl flex flex-col gap-6 text-center">
+          <div class="flex flex-col items-center gap-2">
+            <span class="logo-link font-serif text-3xl font-bold tracking-widest text-gradient mx-auto">AURA</span>
+            <div id="db-status-badge-login" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-card-border bg-foreground/[0.02] dark:bg-white/[0.02] backdrop-blur-md shadow-sm select-none transition-all duration-300">
+              <span id="db-status-dot-login" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+              <span id="db-status-text-login" class="text-[9px] font-bold uppercase tracking-wider text-foreground/50">Checking</span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1">
+            <h1 class="text-xl font-bold tracking-tight">Admin Authentication</h1>
+            <p class="text-xs text-foreground/45">Enter administrative credentials to log in.</p>
+          </div>
+
+          <form id="login-form" onsubmit="handleAdminLogin(event)" class="flex flex-col gap-4 text-left mt-2">
+            <div id="login-error" class="hidden p-3.5 rounded-xl bg-red-500/10 border border-red-500/20 text-red-500 text-xs font-semibold"></div>
+
+            <div class="form-group">
+              <label for="login-email" class="form-label">Email Address</label>
+              <input type="email" id="login-email" required class="form-input" placeholder="admin@auracreative.studio">
+            </div>
+
+            <div class="form-group">
+              <label for="login-pass" class="form-label">Password</label>
+              <input type="password" id="login-pass" required class="form-input" placeholder="••••••••">
+            </div>
+
+            <button type="submit" id="login-submit-btn" class="btn-primary w-full justify-center mt-2">
+              Access Workspace <i data-lucide="key" class="w-4 h-4 text-accent-blue"></i>
+            </button>
+          </form>
+          <a href="index.html" class="text-xs text-foreground/50 hover:underline">Return to Portfolio Page</a>
+        </div>
+      </div>
+
+      <!-- 2. DASHBOARD VIEWWORKSPACE (Visible when logged in) -->
+      <div id="dashboard-container" class="hidden w-full min-h-screen flex flex-col lg:flex-row relative z-20">
+        
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="w-full lg:w-64 glass-panel border-r border-card-border lg:h-screen sticky top-0 flex flex-col justify-between p-6">
+          <div class="flex flex-col gap-8">
+            <div class="flex flex-col gap-3">
+              <div class="flex justify-between items-center">
+                <span class="logo-link font-serif text-2xl font-bold tracking-widest text-gradient">AURA</span>
+                <button onclick="toggleTheme()" class="theme-toggle-btn" aria-label="Toggle Theme">
+                  <i id="theme-icon" data-lucide="sun" class="w-4.5 h-4.5 text-amber-400"></i>
+                </button>
+              </div>
+              <div id="db-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-card-border bg-foreground/[0.02] dark:bg-white/[0.02] backdrop-blur-md shadow-sm select-none transition-all duration-300 w-fit">
+                <span id="db-status-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                <span id="db-status-text" class="text-[9px] font-bold uppercase tracking-wider text-foreground/50">Checking</span>
+              </div>
+            </div>
+
+            <nav class="flex flex-col gap-1.5" id="admin-sidebar-menu">
+              <button onclick="switchTab('overview')" class="admin-tab-btn active px-4 py-2.5 rounded-xl text-left text-xs font-semibold uppercase tracking-wider flex items-center gap-3">
+                <i data-lucide="bar-chart-3" class="w-4 h-4 text-accent-blue"></i> Overview
+              </button>
+              <button onclick="switchTab('projects')" class="admin-tab-btn px-4 py-2.5 rounded-xl text-left text-xs font-semibold uppercase tracking-wider flex items-center gap-3">
+                <i data-lucide="briefcase" class="w-4 h-4 text-accent-blue"></i> Projects
+              </button>
+              <button onclick="switchTab('posters')" class="admin-tab-btn px-4 py-2.5 rounded-xl text-left text-xs font-semibold uppercase tracking-wider flex items-center gap-3">
+                <i data-lucide="image" class="w-4 h-4 text-accent-blue"></i> Posters
+              </button>
+              <button onclick="switchTab('services')" class="admin-tab-btn px-4 py-2.5 rounded-xl text-left text-xs font-semibold uppercase tracking-wider flex items-center gap-3">
+                <i data-lucide="layers" class="w-4 h-4 text-accent-blue"></i> Services
+              </button>
+              <button onclick="switchTab('skills')" class="admin-tab-btn px-4 py-2.5 rounded-xl text-left text-xs font-semibold uppercase tracking-wider flex items-center gap-3">
+                <i data-lucide="award" class="w-4 h-4 text-accent-blue"></i> Skills
+              </button>
+              <button onclick="switchTab('about')" class="admin-tab-btn px-4 py-2.5 rounded-xl text-left text-xs font-semibold uppercase tracking-wider flex items-center gap-3">
+                <i data-lucide="user" class="w-4 h-4 text-accent-blue"></i> About Me
+              </button>
+              <button onclick="switchTab('testimonials')" class="admin-tab-btn px-4 py-2.5 rounded-xl text-left text-xs font-semibold uppercase tracking-wider flex items-center gap-3">
+                <i data-lucide="message-square" class="w-4 h-4 text-accent-blue"></i> Testimonials
+              </button>
+              <button onclick="switchTab('hire-requests')" class="admin-tab-btn px-4 py-2.5 rounded-xl text-left text-xs font-semibold uppercase tracking-wider flex items-center gap-3 relative">
+                <i data-lucide="clipboard-list" class="w-4 h-4 text-accent-blue"></i> Hire CRM
+                <span id="crm-badge-count" class="hidden absolute right-3 px-2 py-0.5 rounded-full bg-accent-blue text-white text-[9px] font-bold">0</span>
+              </button>
+              <button onclick="switchTab('messages')" class="admin-tab-btn px-4 py-2.5 rounded-xl text-left text-xs font-semibold uppercase tracking-wider flex items-center gap-3">
+                <i data-lucide="mail" class="w-4 h-4 text-accent-blue"></i> Inbox Messages
+              </button>
+              <button onclick="switchTab('settings')" class="admin-tab-btn px-4 py-2.5 rounded-xl text-left text-xs font-semibold uppercase tracking-wider flex items-center gap-3">
+                <i data-lucide="settings" class="w-4 h-4 text-accent-blue"></i> Settings
+              </button>
+            </nav>
+          </div>
+
+          <button onclick="handleAdminLogout()" class="px-4 py-2.5 rounded-xl text-left text-xs font-semibold uppercase tracking-wider text-red-500 hover:bg-red-500/10 flex items-center gap-3">
+            <i data-lucide="log-out" class="w-4 h-4"></i> Log Out
+          </button>
+        </aside>
+
+        <!-- MAIN DASHBOARD CONTENT AREA -->
+        <main class="flex-grow p-6 lg:p-12 overflow-y-auto max-h-screen">
+          
+          <!-- TAB 1: OVERVIEW METRICS -->
+          <section id="tab-overview" class="admin-section-view flex flex-col gap-8">
+            <div class="flex flex-col gap-2">
+              <h2 class="text-3xl font-light font-serif tracking-tight">System Overview</h2>
+              <p class="text-xs text-foreground/50">Performance metrics and latest activity.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-6">
+              <div class="p-6 rounded-2xl border border-card-border glass-panel">
+                <span class="text-[10px] uppercase font-bold tracking-widest text-foreground/45">Total Projects</span>
+                <p id="stat-total-projects" class="text-4xl font-extrabold tracking-tight text-gradient mt-2">0</p>
+              </div>
+              <div class="p-6 rounded-2xl border border-card-border glass-panel">
+                <span class="text-[10px] uppercase font-bold tracking-widest text-foreground/45">Total Posters</span>
+                <p id="stat-total-posters" class="text-4xl font-extrabold tracking-tight text-gradient mt-2">0</p>
+              </div>
+              <div class="p-6 rounded-2xl border border-card-border glass-panel">
+                <span class="text-[10px] uppercase font-bold tracking-widest text-foreground/45">Active Hire Proposals</span>
+                <p id="stat-active-hires" class="text-4xl font-extrabold tracking-tight text-gradient mt-2">0</p>
+              </div>
+              <div class="p-6 rounded-2xl border border-card-border glass-panel">
+                <span class="text-[10px] uppercase font-bold tracking-widest text-foreground/45">Inbox Messages</span>
+                <p id="stat-inbox-count" class="text-4xl font-extrabold tracking-tight text-gradient mt-2">0</p>
+              </div>
+            </div>
+
+            <!-- Recent Requests -->
+            <div class="glass-panel border border-card-border rounded-3xl p-6 shadow-xl flex flex-col gap-4">
+              <h3 class="text-sm font-bold uppercase tracking-widest text-foreground/60 border-b border-card-border pb-2">Recent Hire Briefings</h3>
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left">
+                  <thead>
+                    <tr class="border-b border-card-border text-foreground/40 font-bold uppercase tracking-wider">
+                      <th class="py-3 px-4">Client Name</th>
+                      <th class="py-3 px-4">Project Type</th>
+                      <th class="py-3 px-4">Budget</th>
+                      <th class="py-3 px-4">Priority</th>
+                      <th class="py-3 px-4">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="overview-recent-table">
+                    <!-- Populated by JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 2: PROJECTS CRUD -->
+          <section id="tab-projects" class="admin-section-view hidden flex flex-col gap-6">
+            <div class="flex justify-between items-center">
+              <div class="flex flex-col gap-1">
+                <h2 class="text-3xl font-light font-serif tracking-tight">Projects Manager</h2>
+                <p class="text-xs text-foreground/50">Edit portfolio showcases.</p>
+              </div>
+              <button onclick="openProjectModal()" class="btn-primary text-xs py-2 px-6">Add New Project</button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="admin-projects-grid">
+              <!-- Populated by JS -->
+            </div>
+          </section>
+
+          <!-- TAB 3: POSTERS CRUD -->
+          <section id="tab-posters" class="admin-section-view hidden flex flex-col gap-6">
+            <div class="flex justify-between items-center">
+              <div class="flex flex-col gap-1">
+                <h2 class="text-3xl font-light font-serif tracking-tight">Posters Gallery Manager</h2>
+                <p class="text-xs text-foreground/50">Create and arrange print experiments.</p>
+              </div>
+              <button onclick="openPosterModal()" class="btn-primary text-xs py-2 px-6">Add New Poster</button>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6" id="admin-posters-grid">
+              <!-- Populated by JS -->
+            </div>
+          </section>
+
+          <!-- TAB 4: SERVICES CRUD -->
+          <section id="tab-services" class="admin-section-view hidden flex flex-col gap-6">
+            <div class="flex justify-between items-center">
+              <div class="flex flex-col gap-1">
+                <h2 class="text-3xl font-light font-serif tracking-tight">Services Matrix</h2>
+                <p class="text-xs text-foreground/50">Configure client capabilities.</p>
+              </div>
+              <button onclick="openServiceModal()" class="btn-primary text-xs py-2 px-6">Add New Service</button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="admin-services-grid">
+              <!-- Populated by JS -->
+            </div>
+          </section>
+
+          <!-- TAB 5: SKILLS CRUD -->
+          <section id="tab-skills" class="admin-section-view hidden flex flex-col gap-6">
+            <div class="flex justify-between items-center">
+              <div class="flex flex-col gap-1">
+                <h2 class="text-3xl font-light font-serif tracking-tight">Skills Percentage Matrix</h2>
+                <p class="text-xs text-foreground/50">Mastery percentages.</p>
+              </div>
+              <button onclick="openSkillModal()" class="btn-primary text-xs py-2 px-6">Add New Skill</button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="admin-skills-grid">
+              <!-- Populated by JS -->
+            </div>
+          </section>
+
+          <!-- TAB 6: ABOUT ME DETAILS -->
+          <section id="tab-about" class="admin-section-view hidden flex flex-col gap-8">
+            <div class="flex flex-col gap-1">
+              <h2 class="text-3xl font-light font-serif tracking-tight">About Details</h2>
+              <p class="text-xs text-foreground/50">Edit portrait, bio, software lists, and timelines.</p>
+            </div>
+
+            <form id="about-details-form" onsubmit="saveAdminAbout(event)" class="glass-panel border border-card-border rounded-3xl p-8 flex flex-col gap-6">
+              <div class="form-group">
+                <label for="about-form-bio" class="form-label">Biography Text</label>
+                <textarea id="about-form-bio" rows="6" class="form-textarea" required></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="form-group">
+                  <label for="about-form-photo" class="form-label">Portrait Image URL</label>
+                  <input type="text" id="about-form-photo" class="form-input" required>
+                  <input type="file" id="about-photo-file" class="hidden" onchange="uploadAboutPhoto(event)">
+                  <button type="button" onclick="document.getElementById('about-photo-file').click()" class="btn-secondary text-[10px] mt-2 self-start py-2">Upload Profile Image</button>
+                </div>
+                <div class="form-group">
+                  <label for="about-form-software" class="form-label">Software Toolkit (Comma separated)</label>
+                  <input type="text" id="about-form-software" class="form-input" placeholder="Figma, Photoshop, Framer">
+                </div>
+              </div>
+
+              <!-- TIMELINES EDITORS -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-4 border-t border-card-border/40 pt-6">
+                <!-- Work timeline -->
+                <div class="flex flex-col gap-4">
+                  <div class="flex justify-between items-center border-b border-card-border/40 pb-2">
+                    <span class="text-xs font-bold uppercase tracking-widest text-foreground/50">Work History</span>
+                    <button type="button" onclick="addTimelineItem('experience')" class="text-accent-blue text-xs font-semibold hover:underline">Add Job</button>
+                  </div>
+                  <div id="about-experience-inputs" class="flex flex-col gap-4">
+                    <!-- Populated dynamically -->
+                  </div>
+                </div>
+
+                <!-- Education timeline -->
+                <div class="flex flex-col gap-4">
+                  <div class="flex justify-between items-center border-b border-card-border/40 pb-2">
+                    <span class="text-xs font-bold uppercase tracking-widest text-foreground/50">Education Records</span>
+                    <button type="button" onclick="addTimelineItem('education')" class="text-accent-blue text-xs font-semibold hover:underline">Add School</button>
+                  </div>
+                  <div id="about-education-inputs" class="flex flex-col gap-4">
+                    <!-- Populated dynamically -->
+                  </div>
+                </div>
+              </div>
+
+              <!-- Certificates timeline -->
+              <div class="flex flex-col gap-4 mt-6 border-t border-card-border/40 pt-6">
+                <div class="flex justify-between items-center border-b border-card-border/40 pb-2">
+                  <span class="text-xs font-bold uppercase tracking-widest text-foreground/50">Certifications</span>
+                  <button type="button" onclick="addCertificateItem()" class="text-accent-blue text-xs font-semibold hover:underline">Add Certificate</button>
+                </div>
+                <div id="about-certificates-inputs" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+
+              <button type="submit" class="btn-primary self-start mt-6">Save Details</button>
+            </form>
+          </section>
+
+          <!-- TAB 7: TESTIMONIALS CRUD -->
+          <section id="tab-testimonials" class="admin-section-view hidden flex flex-col gap-6">
+            <div class="flex justify-between items-center">
+              <div class="flex flex-col gap-1">
+                <h2 class="text-3xl font-light font-serif tracking-tight">Testimonials</h2>
+                <p class="text-xs text-foreground/50">Manage endorsements.</p>
+              </div>
+              <button onclick="openTestimonialModal()" class="btn-primary text-xs py-2 px-6">Add New Testimonial</button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="admin-testimonials-grid">
+              <!-- Populated by JS -->
+            </div>
+          </section>
+
+          <!-- TAB 8: HIRE REQUESTS MICRO CRM -->
+          <section id="tab-hire-requests" class="admin-section-view hidden flex flex-col gap-6">
+            <div class="flex flex-col gap-1">
+              <h2 class="text-3xl font-light font-serif tracking-tight">Hire Briefing CRM Pipeline</h2>
+              <p class="text-xs text-foreground/50">Review incoming requests and update pipeline status.</p>
+            </div>
+            
+            <div class="flex flex-col gap-4" id="admin-crm-list">
+              <!-- Populated by JS -->
+            </div>
+          </section>
+
+          <!-- TAB 9: INBOX MESSAGES -->
+          <section id="tab-messages" class="admin-section-view hidden flex flex-col gap-6">
+            <div class="flex flex-col gap-1">
+              <h2 class="text-3xl font-light font-serif tracking-tight">Inbox Messages</h2>
+              <p class="text-xs text-foreground/50">Standard contact form logs.</p>
+            </div>
+            
+            <div class="flex flex-col gap-4" id="admin-messages-list">
+              <!-- Populated by JS -->
+            </div>
+          </section>
+
+          <!-- TAB 10: SETTINGS -->
+          <section id="tab-settings" class="admin-section-view hidden flex flex-col gap-6">
+            <div class="flex flex-col gap-1">
+              <h2 class="text-3xl font-light font-serif tracking-tight">Global Configurations</h2>
+              <p class="text-xs text-foreground/50">Manage branding, SEO, socials, and webhook integration.</p>
+            </div>
+
+            <form id="settings-form" onsubmit="saveAdminSettings(event)" class="glass-panel border border-card-border rounded-3xl p-8 flex flex-col gap-6">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="form-group">
+                  <label for="settings-websiteName" class="form-label">Studio Name</label>
+                  <input type="text" id="settings-websiteName" class="form-input" required>
+                </div>
+                <div class="form-group">
+                  <label for="settings-seoTitle" class="form-label">SEO Title Meta</label>
+                  <input type="text" id="settings-seoTitle" class="form-input" required>
+                </div>
+                <div class="form-group md:col-span-2">
+                  <label for="settings-seoDescription" class="form-label">SEO Meta Description</label>
+                  <input type="text" id="settings-seoDescription" class="form-input" required>
+                </div>
+              </div>
+
+              <!-- Social Links -->
+              <div class="flex flex-col gap-4 border-t border-card-border/40 pt-6">
+                <span class="text-xs font-bold uppercase tracking-widest text-foreground/50">Social Media Anchors</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div class="form-group">
+                    <label for="settings-behance" class="form-label">Behance Link</label>
+                    <input type="url" id="settings-behance" class="form-input">
+                  </div>
+                  <div class="form-group">
+                    <label for="settings-dribbble" class="form-label">Dribbble Link</label>
+                    <input type="url" id="settings-dribbble" class="form-input">
+                  </div>
+                  <div class="form-group">
+                    <label for="settings-instagram" class="form-label">Instagram Link</label>
+                    <input type="url" id="settings-instagram" class="form-input">
+                  </div>
+                  <div class="form-group">
+                    <label for="settings-linkedin" class="form-label">LinkedIn Link</label>
+                    <input type="url" id="settings-linkedin" class="form-input">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Integration sheets webhook -->
+              <div class="flex flex-col gap-4 border-t border-card-border/40 pt-6">
+                <span class="text-xs font-bold uppercase tracking-widest text-foreground/50">Google Sheets Sync</span>
+                <div class="form-group">
+                  <label for="settings-webhook" class="form-label">Google Apps Script Webhook URL</label>
+                  <input type="url" id="settings-webhook" class="form-input" placeholder="https://script.google.com/macros/s/...">
+                  <span class="text-[10px] text-foreground/45 mt-1 leading-normal">
+                    Insert the deployed URL of your Apps Script trigger script. Submissions from the Hire brief will automatically write to this sheet.
+                  </span>
+                </div>
+              </div>
+
+              <button type="submit" class="btn-primary self-start mt-4">Save Configurations</button>
+            </form>
+          </section>
+
+        </main>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- POPUP MODALS CONTAINER -->
+  
+  <!-- PROJECT EDIT MODAL -->
+  <div id="project-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-6 overflow-y-auto">
+    <div class="glass-panel border border-card-border rounded-3xl p-8 max-w-2xl w-full flex flex-col gap-6 relative" onclick="event.stopPropagation()">
+      <button onclick="closeProjectModal()" class="absolute top-4 right-4 p-2 text-foreground/60 hover:text-foreground">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <h3 class="text-xl font-bold tracking-tight" id="project-modal-title">Create Portfolio Project</h3>
+      
+      <form id="project-form" onsubmit="saveAdminProject(event)" class="flex flex-col gap-4 text-left">
+        <input type="hidden" id="project-id">
+        <input type="hidden" id="project-created-at">
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="form-group">
+            <label for="proj-form-title" class="form-label">Project Title</label>
+            <input type="text" id="proj-form-title" class="form-input" required oninput="generateSlug(this.value)">
+          </div>
+          <div class="form-group">
+            <label for="proj-form-slug" class="form-label">Project URL Slug</label>
+            <input type="text" id="proj-form-slug" class="form-input" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="proj-form-desc" class="form-label">Project Description</label>
+          <textarea id="proj-form-desc" rows="3" class="form-textarea" required></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="form-group">
+            <label for="proj-form-category" class="form-label">Category</label>
+            <input type="text" id="proj-form-category" class="form-input" required placeholder="UI Design">
+          </div>
+          <div class="form-group">
+            <label for="proj-form-year" class="form-label">Year</label>
+            <input type="text" id="proj-form-year" class="form-input" required placeholder="2026">
+          </div>
+          <div class="form-group">
+            <label for="proj-form-client" class="form-label">Client Name</label>
+            <input type="text" id="proj-form-client" class="form-input" placeholder="ACME Studio">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="form-group">
+            <label for="proj-form-software" class="form-label">Software Used (Comma separated)</label>
+            <input type="text" id="proj-form-software" class="form-input" placeholder="Figma, Framer">
+          </div>
+          <div class="form-group">
+            <label for="proj-form-projectLink" class="form-label">Live Link</label>
+            <input type="url" id="proj-form-projectLink" class="form-input" placeholder="https://">
+          </div>
+        </div>
+
+        <!-- Carousel Images -->
+        <div class="form-group">
+          <label class="form-label">Portfolio Image Carousel</label>
+          <div class="flex flex-col gap-2">
+            <input type="file" id="proj-image-uploader" class="hidden" multiple onchange="uploadProjectImages(event)">
+            <button type="button" onclick="document.getElementById('proj-image-uploader').click()" class="btn-secondary text-[10px] py-2 self-start">Upload Images</button>
+            <div id="proj-image-thumbnails" class="flex flex-wrap gap-2 mt-2">
+              <!-- Thumbnails injected here -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Checkboxes -->
+        <div class="flex items-center gap-6 mt-2">
+          <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+            <input type="checkbox" id="proj-form-featured" class="rounded border-card-border bg-foreground/5 text-accent-blue w-4 h-4">
+            Feature on Landing Page
+          </label>
+          <label class="flex items-center gap-2 text-xs font-semibold cursor-pointer">
+            <input type="checkbox" id="proj-form-published" checked class="rounded border-card-border bg-foreground/5 text-accent-blue w-4 h-4">
+            Publish Instantly (Visible)
+          </label>
+        </div>
+
+        <button type="submit" class="btn-primary mt-4 self-start">Save Showcase</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- POSTER EDIT MODAL -->
+  <div id="poster-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-6">
+    <div class="glass-panel border border-card-border rounded-3xl p-8 max-w-md w-full flex flex-col gap-6 relative">
+      <button onclick="closePosterModal()" class="absolute top-4 right-4 p-2 text-foreground/60 hover:text-foreground">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <h3 class="text-xl font-bold tracking-tight" id="poster-modal-title">Create Gallery Poster</h3>
+      
+      <form id="poster-form" onsubmit="saveAdminPoster(event)" class="flex flex-col gap-4 text-left">
+        <input type="hidden" id="poster-id">
+        <input type="hidden" id="poster-created-at">
+        
+        <div class="form-group">
+          <label for="poster-form-title" class="form-label">Poster Title</label>
+          <input type="text" id="poster-form-title" class="form-input" required placeholder="Geometric Studies">
+        </div>
+
+        <div class="form-group">
+          <label for="poster-form-url" class="form-label">Poster Image URL</label>
+          <input type="text" id="poster-form-url" class="form-input" required>
+          <input type="file" id="poster-image-uploader-file" class="hidden" onchange="uploadPosterImageFile(event)">
+          <button type="button" onclick="document.getElementById('poster-image-uploader-file').click()" class="btn-secondary text-[10px] mt-2 self-start py-2">Upload Poster File</button>
+        </div>
+
+        <div class="form-group">
+          <label for="poster-form-order" class="form-label">Sort Order (Sequence number)</label>
+          <input type="number" id="poster-form-order" class="form-input" required value="1" min="1">
+        </div>
+
+        <button type="submit" class="btn-primary mt-4 self-start">Save Poster</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SKILL EDIT MODAL -->
+  <div id="skill-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-6">
+    <div class="glass-panel border border-card-border rounded-3xl p-8 max-w-sm w-full flex flex-col gap-6 relative">
+      <button onclick="closeSkillModal()" class="absolute top-4 right-4 p-2 text-foreground/60 hover:text-foreground">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <h3 class="text-xl font-bold tracking-tight" id="skill-modal-title">Create Competency Skill</h3>
+      
+      <form id="skill-form" onsubmit="saveAdminSkill(event)" class="flex flex-col gap-4 text-left">
+        <input type="hidden" id="skill-id">
+        
+        <div class="form-group">
+          <label for="skill-form-name" class="form-label">Skill Name</label>
+          <input type="text" id="skill-form-name" class="form-input" required placeholder="UI Layouts">
+        </div>
+
+        <div class="form-group">
+          <label for="skill-form-percentage" class="form-label">Mastery Percentage (0 - 100)</label>
+          <input type="number" id="skill-form-percentage" class="form-input" required min="0" max="100">
+        </div>
+
+        <div class="form-group">
+          <label for="skill-form-category" class="form-label">Division Category</label>
+          <select id="skill-form-category" class="form-select">
+            <option value="Creative">Creative Expertise</option>
+            <option value="Software">Software Mastery</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-primary mt-4 self-start">Save Skill</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- SERVICE EDIT MODAL -->
+  <div id="service-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-6">
+    <div class="glass-panel border border-card-border rounded-3xl p-8 max-w-md w-full flex flex-col gap-6 relative">
+      <button onclick="closeServiceModal()" class="absolute top-4 right-4 p-2 text-foreground/60 hover:text-foreground">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <h3 class="text-xl font-bold tracking-tight" id="service-modal-title">Create Service Card</h3>
+      
+      <form id="service-form" onsubmit="saveAdminService(event)" class="flex flex-col gap-4 text-left">
+        <input type="hidden" id="service-id">
+        
+        <div class="form-group">
+          <label for="service-form-title" class="form-label">Service Title</label>
+          <input type="text" id="service-form-title" class="form-input" required placeholder="Art Direction">
+        </div>
+
+        <div class="form-group">
+          <label for="service-form-desc" class="form-label">Short Description</label>
+          <textarea id="service-form-desc" rows="3" class="form-textarea" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="service-form-icon" class="form-label">Lucide Icon Name</label>
+          <select id="service-form-icon" class="form-select">
+            <option value="Compass">Compass (Identity/Direction)</option>
+            <option value="Layers">Layers (Stack/Branding)</option>
+            <option value="ImageIcon">Image (Artwork/Posters)</option>
+            <option value="Box">Box (Packaging/Dimensions)</option>
+            <option value="Monitor">Monitor (UX/UI/Screen)</option>
+            <option value="Share2">Share2 (Socials/Templates)</option>
+            <option value="FileText">FileText (Decks/Print)</option>
+            <option value="Printer">Printer (Editorial/Press)</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-primary mt-4 self-start">Save Service</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- TESTIMONIAL EDIT MODAL -->
+  <div id="testimonial-modal" class="fixed inset-0 z-50 bg-black/85 backdrop-blur-md hidden items-center justify-center p-6">
+    <div class="glass-panel border border-card-border rounded-3xl p-8 max-w-md w-full flex flex-col gap-6 relative">
+      <button onclick="closeTestimonialModal()" class="absolute top-4 right-4 p-2 text-foreground/60 hover:text-foreground">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <h3 class="text-xl font-bold tracking-tight" id="testimonial-modal-title">Create Testimonial Card</h3>
+      
+      <form id="testimonial-form" onsubmit="saveAdminTestimonial(event)" class="flex flex-col gap-4 text-left">
+        <input type="hidden" id="testimonial-id">
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="form-group">
+            <label for="test-form-name" class="form-label">Client Name</label>
+            <input type="text" id="test-form-name" class="form-input" required placeholder="Sarah Jenkins">
+          </div>
+          <div class="form-group">
+            <label for="test-form-role" class="form-label">Client Role</label>
+            <input type="text" id="test-form-role" class="form-input" required placeholder="VP Design">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="form-group">
+            <label for="test-form-company" class="form-label">Company Name</label>
+            <input type="text" id="test-form-company" class="form-input" required placeholder="Stripe">
+          </div>
+          <div class="form-group">
+            <label for="test-form-avatar" class="form-label">Avatar Photo URL</label>
+            <input type="text" id="test-form-avatar" class="form-input">
+            <input type="file" id="test-avatar-uploader" class="hidden" onchange="uploadTestimonialAvatar(event)">
+            <button type="button" onclick="document.getElementById('test-avatar-uploader').click()" class="btn-secondary text-[9px] py-1.5 self-start mt-2">Upload Profile Avatar</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="test-form-comment" class="form-label">Recommendation Feedback</label>
+          <textarea id="test-form-comment" rows="4" class="form-textarea" required></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary mt-4 self-start">Save Testimonial</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Config script -->
+  <script type="module">
+    import { dbService, getAuthService } from './firebase-config.js';
+    window.dbService = dbService;
+    window.getAuthService = getAuthService;
+  </script>
+  
+  <!-- Admin Script Logic -->
+  <script type="module" src="admin.js"></script>
+</body>
+</html>
