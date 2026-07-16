@@ -198,13 +198,19 @@ export const dbService = {
   // Projects CRUD
   async getProjects() {
     if (isFirebaseConfigured) {
-      await ensureFirebaseInitialized();
-      const db = getFirebaseFirestore();
-      const q = query(collection(db, 'projects'), orderBy('createdAt', 'desc'));
-      const snap = await getDocs(q);
-      const list = [];
-      snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
-      return list;
+      try {
+        await ensureFirebaseInitialized();
+        const db = getFirebaseFirestore();
+        const q = query(collection(db, 'projects'), orderBy('createdAt', 'desc'));
+        const snap = await getDocs(q);
+        const list = [];
+        snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+        return list;
+      } catch (e) {
+        console.warn("Firestore getProjects failed, falling back to local:", e);
+        const list = getLocalCollection('db_projects', MOCK_PROJECTS);
+        return list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      }
     } else {
       const list = getLocalCollection('db_projects', MOCK_PROJECTS);
       return list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -241,13 +247,19 @@ export const dbService = {
   // Posters CRUD
   async getPosters() {
     if (isFirebaseConfigured) {
-      await ensureFirebaseInitialized();
-      const db = getFirebaseFirestore();
-      const q = query(collection(db, 'posters'), orderBy('order', 'asc'));
-      const snap = await getDocs(q);
-      const list = [];
-      snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
-      return list;
+      try {
+        await ensureFirebaseInitialized();
+        const db = getFirebaseFirestore();
+        const q = query(collection(db, 'posters'), orderBy('order', 'asc'));
+        const snap = await getDocs(q);
+        const list = [];
+        snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+        return list;
+      } catch (e) {
+        console.warn("Firestore getPosters failed, falling back to local:", e);
+        const list = getLocalCollection('db_posters', MOCK_POSTERS);
+        return list.sort((a, b) => a.order - b.order);
+      }
     } else {
       const list = getLocalCollection('db_posters', MOCK_POSTERS);
       return list.sort((a, b) => a.order - b.order);
@@ -284,12 +296,17 @@ export const dbService = {
   // Skills CRUD
   async getSkills() {
     if (isFirebaseConfigured) {
-      await ensureFirebaseInitialized();
-      const db = getFirebaseFirestore();
-      const snap = await getDocs(collection(db, 'skills'));
-      const list = [];
-      snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
-      return list;
+      try {
+        await ensureFirebaseInitialized();
+        const db = getFirebaseFirestore();
+        const snap = await getDocs(collection(db, 'skills'));
+        const list = [];
+        snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+        return list;
+      } catch (e) {
+        console.warn("Firestore getSkills failed, falling back to local:", e);
+        return getLocalCollection('db_skills', MOCK_SKILLS);
+      }
     } else {
       return getLocalCollection('db_skills', MOCK_SKILLS);
     }
@@ -325,12 +342,17 @@ export const dbService = {
   // Services CRUD
   async getServices() {
     if (isFirebaseConfigured) {
-      await ensureFirebaseInitialized();
-      const db = getFirebaseFirestore();
-      const snap = await getDocs(collection(db, 'services'));
-      const list = [];
-      snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
-      return list;
+      try {
+        await ensureFirebaseInitialized();
+        const db = getFirebaseFirestore();
+        const snap = await getDocs(collection(db, 'services'));
+        const list = [];
+        snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+        return list;
+      } catch (e) {
+        console.warn("Firestore getServices failed, falling back to local:", e);
+        return getLocalCollection('db_services', MOCK_SERVICES);
+      }
     } else {
       return getLocalCollection('db_services', MOCK_SERVICES);
     }
@@ -366,12 +388,17 @@ export const dbService = {
   // Testimonials CRUD
   async getTestimonials() {
     if (isFirebaseConfigured) {
-      await ensureFirebaseInitialized();
-      const db = getFirebaseFirestore();
-      const snap = await getDocs(collection(db, 'testimonials'));
-      const list = [];
-      snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
-      return list;
+      try {
+        await ensureFirebaseInitialized();
+        const db = getFirebaseFirestore();
+        const snap = await getDocs(collection(db, 'testimonials'));
+        const list = [];
+        snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+        return list;
+      } catch (e) {
+        console.warn("Firestore getTestimonials failed, falling back to local:", e);
+        return getLocalCollection('db_testimonials', MOCK_TESTIMONIALS);
+      }
     } else {
       return getLocalCollection('db_testimonials', MOCK_TESTIMONIALS);
     }
@@ -407,11 +434,16 @@ export const dbService = {
   // About biography & timeline CRUD
   async getAbout() {
     if (isFirebaseConfigured) {
-      await ensureFirebaseInitialized();
-      const db = getFirebaseFirestore();
-      const docSnap = await getDoc(doc(db, 'about', 'details'));
-      if (docSnap.exists()) return docSnap.data();
-      return { photoUrl: '', biography: '', experience: [], education: [], certificates: [], software: [] };
+      try {
+        await ensureFirebaseInitialized();
+        const db = getFirebaseFirestore();
+        const docSnap = await getDoc(doc(db, 'about', 'details'));
+        if (docSnap.exists()) return docSnap.data();
+        return MOCK_ABOUT;
+      } catch (e) {
+        console.warn("Firestore getAbout failed, falling back to local:", e);
+        return getLocalCollection('db_about', MOCK_ABOUT);
+      }
     } else {
       return getLocalCollection('db_about', MOCK_ABOUT);
     }
@@ -430,11 +462,16 @@ export const dbService = {
   // Settings CRUD
   async getSettings() {
     if (isFirebaseConfigured) {
-      await ensureFirebaseInitialized();
-      const db = getFirebaseFirestore();
-      const docSnap = await getDoc(doc(db, 'settings', 'global'));
-      if (docSnap.exists()) return docSnap.data();
-      return MOCK_SETTINGS;
+      try {
+        await ensureFirebaseInitialized();
+        const db = getFirebaseFirestore();
+        const docSnap = await getDoc(doc(db, 'settings', 'global'));
+        if (docSnap.exists()) return docSnap.data();
+        return MOCK_SETTINGS;
+      } catch (e) {
+        console.warn("Firestore getSettings failed, falling back to local:", e);
+        return getLocalCollection('db_settings', MOCK_SETTINGS);
+      }
     } else {
       return getLocalCollection('db_settings', MOCK_SETTINGS);
     }
@@ -453,13 +490,19 @@ export const dbService = {
   // Messages CRUD
   async getMessages() {
     if (isFirebaseConfigured) {
-      await ensureFirebaseInitialized();
-      const db = getFirebaseFirestore();
-      const q = query(collection(db, 'messages'), orderBy('createdAt', 'desc'));
-      const snap = await getDocs(q);
-      const list = [];
-      snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
-      return list;
+      try {
+        await ensureFirebaseInitialized();
+        const db = getFirebaseFirestore();
+        const q = query(collection(db, 'messages'), orderBy('createdAt', 'desc'));
+        const snap = await getDocs(q);
+        const list = [];
+        snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+        return list;
+      } catch (e) {
+        console.warn("Firestore getMessages failed, falling back to local:", e);
+        const list = getLocalCollection('db_messages', []);
+        return list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      }
     } else {
       const list = getLocalCollection('db_messages', []);
       return list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
@@ -483,13 +526,19 @@ export const dbService = {
   // Hire requests CRM CRUD
   async getHireRequests() {
     if (isFirebaseConfigured) {
-      await ensureFirebaseInitialized();
-      const db = getFirebaseFirestore();
-      const q = query(collection(db, 'hireRequests'), orderBy('createdAt', 'desc'));
-      const snap = await getDocs(q);
-      const list = [];
-      snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
-      return list;
+      try {
+        await ensureFirebaseInitialized();
+        const db = getFirebaseFirestore();
+        const q = query(collection(db, 'hireRequests'), orderBy('createdAt', 'desc'));
+        const snap = await getDocs(q);
+        const list = [];
+        snap.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+        return list;
+      } catch (e) {
+        console.warn("Firestore getHireRequests failed, falling back to local:", e);
+        const list = getLocalCollection('db_hire_requests', []);
+        return list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      }
     } else {
       const list = getLocalCollection('db_hire_requests', []);
       return list.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
