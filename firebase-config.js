@@ -177,21 +177,72 @@ const saveLocalCollection = (key, value) => {
 };
 
 // EXPORTED SERVICES CONTAINER
+// Client-side Image Compression Utility
+async function compressImage(file, maxWidth = 1000, maxHeight = 1000, quality = 0.7) {
+  if (!file || !file.type || !file.type.startsWith('image/')) {
+    return { blob: file, base64: null };
+  }
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = (event) => {
+      const img = new Image();
+      img.src = event.target.result;
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let width = img.width;
+        let height = img.height;
+
+        // Resize image maintaining aspect ratio
+        if (width > height) {
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+        } else {
+          if (height > maxHeight) {
+            width = Math.round((width * maxHeight) / height);
+            height = maxHeight;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+
+        // Export as Blob for uploads, and compressed base64 for local fallback
+        canvas.toBlob((blob) => {
+          if (blob) {
+            blob.name = file.name;
+            resolve({ blob, base64: canvas.toDataURL('image/jpeg', quality) });
+          } else {
+            resolve({ blob: file, base64: event.target.result });
+          }
+        }, 'image/jpeg', quality);
+      };
+      img.onerror = () => resolve({ blob: file, base64: event.target.result });
+    };
+    reader.onerror = () => resolve({ blob: file, base64: event.target.result });
+  });
+}
+
+// EXPORTED SERVICES CONTAINER
 export const dbService = {
   // Image Upload helper
   async uploadImage(file) {
+    // Compress image to ~100KB JPEG max size to reduce data transfer/storage footprint
+    const { blob, base64 } = await compressImage(file, 1000, 1000, 0.7);
+
     if (isFirebaseConfigured) {
       await ensureFirebaseInitialized();
       const storage = getFirebaseStorage();
       const storageRef = ref(storage, `portfolio/${Date.now()}_${file.name}`);
-      const snapshot = await uploadBytes(storageRef, file);
+      const snapshot = await uploadBytes(storageRef, blob);
       return await getDownloadURL(snapshot.ref);
     } else {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result);
-        reader.readAsDataURL(file);
-      });
+      return base64;
     }
   },
 
@@ -729,10 +780,10 @@ export async function checkFirebaseStatus() {
     if (!initialized || !firebaseFirestore) {
       return false;
     }
-    
+
     // Quick, small database query to verify connection to Firestore with a 3-second timeout
     const testPromise = getDocs(query(collection(firebaseFirestore, 'skills')));
-    const timeoutPromise = new Promise((_, reject) => 
+    const timeoutPromise = new Promise((_, reject) =>
       setTimeout(() => reject(new Error("Timeout")), 3000)
     );
     await Promise.race([testPromise, timeoutPromise]);
